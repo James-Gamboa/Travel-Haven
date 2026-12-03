@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { DestinyDetailPanels } from "@/components/destiny/DestinyDetailPanels";
 import { MockApiImage } from "@/components/ui/MockApiImage";
 import { RevealSection } from "@/components/motion/RevealSection";
+import type { Destination, Hotel } from "@/lib/types";
 import { getDestinationById, getHotelById } from "@/lib/api/mockapi";
 
 type DestinyPageProps = {
@@ -38,35 +39,38 @@ export const generateMetadata = async ({
 const DestinyPage = async ({ params }: DestinyPageProps) => {
   const { id } = await params;
 
+  let destination: Destination;
+  let hotel: Hotel;
+
   try {
-    const [destination, hotel] = await Promise.all([
+    [destination, hotel] = await Promise.all([
       getDestinationById(id),
       getHotelById(id),
     ]);
-
-    return (
-      <>
-        <RevealSection>
-          <div id="destiny">
-            <h2 className="title">{destination.destination}</h2>
-            <div className="imageCont">
-              <MockApiImage
-                src={destination.heroImage}
-                alt={destination.destination}
-                width={1200}
-                height={700}
-                className="imageCont__img h-auto w-full object-cover"
-                priority
-              />
-            </div>
-          </div>
-        </RevealSection>
-        <DestinyDetailPanels destination={destination} hotel={hotel} />
-      </>
-    );
   } catch {
     notFound();
   }
+
+  return (
+    <>
+      <RevealSection>
+        <div id="destiny">
+          <h2 className="title">{destination.destination}</h2>
+          <div className="imageCont">
+            <MockApiImage
+              src={destination.heroImage}
+              alt={destination.destination}
+              width={1200}
+              height={700}
+              className="imageCont__img h-auto w-full object-cover"
+              priority
+            />
+          </div>
+        </div>
+      </RevealSection>
+      <DestinyDetailPanels destination={destination} hotel={hotel} />
+    </>
+  );
 };
 
 export default DestinyPage;
